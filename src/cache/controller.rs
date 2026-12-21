@@ -907,6 +907,10 @@ impl Cache {
                 let ts =
                     sqlite::write_album_meta(&album, &meta, None, true).map_err(Error::Sqlite)?;
                 Ok(Some((meta, ts, models::MetaSource::External)))
+            } else if overwrite
+                && let Some(local_res) = self.get_local_album_meta(album.clone()).await?
+            {
+                Ok(Some(local_res))
             } else {
                 // Push an empty AlbumMeta to block further calls for this album.
                 println!(
@@ -1010,6 +1014,10 @@ impl Cache {
             {
                 let ts = sqlite::write_artist_meta(&artist, &meta, true).map_err(Error::Sqlite)?;
                 Ok(Some((meta, ts, models::MetaSource::External)))
+            } else if overwrite
+                && let Some(local_res) = self.get_local_artist_meta(artist.clone()).await?
+            {
+                Ok(Some(local_res))
             } else {
                 // Push an empty ArtistMeta to block further calls for this artist.
                 println!(
